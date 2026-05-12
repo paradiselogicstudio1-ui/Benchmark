@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Idea {
+  id            String       @id @default(cuid())
+  title         String?
+  description   String
+  targetUsers   String?
+  domain        String?
+  region        String?
+  businessType  String?
+  extractedData String?
+  createdAt     DateTime     @default(now())
+  competitors   Competitor[]
+  reports       Report[]
+}
+
+model Competitor {
+  id                      String   @id @default(cuid())
+  ideaId                  String
+  name                    String
+  website                 String?
+  domain                  String
+  targetUsers             String
+  description             String
+  coreFeatures            String?
+  businessModel           String?
+  pricing                 String?
+  positioning             String?
+  strengths               String?
+  weaknesses              String?
+  domainSimilarityScore   Float    @default(0)
+  userSimilarityScore     Float    @default(0)
+  problemSimilarityScore  Float    @default(0)
+  featureSimilarityScore  Float    @default(0)
+  similarityScore         Float    @default(0)
+  reasonForScore          String?
+  rawData                 String?
+  createdAt               DateTime @default(now())
+  idea                    Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@index([ideaId])
+}
+
+model Report {
+  id             String   @id @default(cuid())
+  ideaId         String
+  reportMarkdown String
+  reportJson     String
+  mode           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  idea           Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@index([ideaId])
+  @@index([createdAt])
+}
